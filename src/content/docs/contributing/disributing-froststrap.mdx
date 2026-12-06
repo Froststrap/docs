@@ -1,0 +1,52 @@
+---
+title: Distributing Froststrap
+sidebar_position: 2
+---
+
+# Distributiong Froststrap
+
+Gain knowledge about mechanics to best maintain a distribution of Froststrap 3rd party to us.
+
+## Building
+
+For this you must look back a page- where the documentation for such is written out very helpfully.
+
+For only commmands useful specifically to this, you will want to know:
+
+
+Build with no velopack (recommended to have no updater, and also if you want to not have installers published for detected system)
+
+```sh
+cargo xtask publish --no-installers
+```
+
+Isolated installation directory (useful for a buildsystem based isolate system like Nix)
+
+```sh
+cargo xtask publish --output <my_dir>
+```
+
+## Following a standard
+
+Following a standard will help us when debugging issues with reports, making sure that stuff is in common locations, or atleast can be accessed through such.
+
+- Binary name - namely `froststrap`
+
+This can help us with trying to start off with "please run `x`" and no friction in debugging an issue.
+
+- .desktop files
+
+This is a pretty big one, and a hard one to diagnose on our end.
+We aren't just going to think an issue comes from a `.desktop` file off the bat as a possibility.
+
+Also we provide a .desktop file for you on `xtask` so its better you just use `install` or copy/rename it.
+
+## Runtime Dependencies
+
+This one is a moving target- so expect this to in cases be outdated, so take it as a requirement list- with a grain of salt as stuff might not even be nedeed anymore.
+
+- `dbus` runtime - this is used in notifications, and automtic theme apperance detection via a key
+- `libicu` lib - this is a .NET default dependency, and we are currently architecting the code in a way which also implies the need of it for our non-english users.
+
+
+TODO: write more, and grammar+spell check
