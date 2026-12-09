@@ -22,8 +22,12 @@ If you can't or don't want to use Nix, install the dependencies below manually.
 ### Required tools
 
 - **.NET 11 SDK**
-- **Rust compiler**: Rust 2024 edition with **Nightly** support. This is easiest to manage with `rustup`.
-- **Git**: `xtask publish` uses it to determine the version from Git tags.
+- **Rust compiler**: Rust 2024 edition with **Nightly** support.
+
+> Rust foundation recommends `rustup` for it's toolchain management.
+>
+> We use Nightly toolchain to utilise certain features
+> with `-Z` e.g. std-optimization and `-Zthreads=<N>`.
 
 ### Linux
 
