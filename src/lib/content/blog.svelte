@@ -175,6 +175,29 @@
 		return text || extractDescription(body);
 	}
 
+	function toUnixSeconds(date) {
+		return Math.floor(new Date(date).getTime() / 1000);
+	}
+
+	function versionValue(value) {
+		// Unquoted versions such as 2.1 are parsed as numbers by YAML
+		return stringValue(typeof value === 'number' ? String(value) : value) ?? null;
+	}
+
+	// Optional `app` frontmatter: how the post appears on the Froststrap app's home page
+	function resolveApp(value) {
+		const config = asRecord(value) ?? {};
+
+		return {
+			show: value !== false && config.show !== false,
+			pinned: config.pinned === true,
+			expires: config.expires ? toUnixSeconds(toDate(config.expires, '')) : null,
+			minVersion: versionValue(config.minVersion),
+			maxVersion: versionValue(config.maxVersion),
+			platforms: toStringArray(config.platforms).filter((platform) => stringValue(platform))
+		};
+	}
+
 	const dateFormatter = new Intl.DateTimeFormat('en-US', {
 		year: 'numeric',
 		month: 'long',
@@ -208,6 +231,8 @@
 			description,
 			authors,
 			tags,
+			image: stringValue(data.image) ?? null,
+			app: resolveApp(data.app),
 			readingTime: readingTime(body)
 		});
 	}
@@ -228,6 +253,25 @@
 
 	export function getBlogPosts() {
 		return posts;
+	}
+
+	// Links stay site-relative so the app can resolve them against whichever site it fetched the feed from
+	export function getBlogFeed() {
+		return posts
+			.filter((post) => post.app.show)
+			.map((post) => ({
+				id: post.slug,
+				title: post.title,
+				description: post.description,
+				timestamp: toUnixSeconds(post.date),
+				image: post.image,
+				buttons: [{ name: 'Read more', link: post.href, primary: true }],
+				pinned: post.app.pinned,
+				expires: post.app.expires,
+				minVersion: post.app.minVersion,
+				maxVersion: post.app.maxVersion,
+				platforms: post.app.platforms
+			}));
 	}
 
 	export function getBlogPost(slug) {
